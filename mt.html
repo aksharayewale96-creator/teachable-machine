@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Teachable Machine Image Model</title>
+
+<script src="https://cdn.jsdelivr.net/npm/p5@latest/lib/p5.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/p5@latest/lib/addons/p5.dom.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/ml5@latest/dist/ml5.min.js"></script>
+
+</head>
+
+<body>
+
+<h2>Teachable Machine Image Model</h2>
+
+<script>
+
+let classifier;
+let imageModelURL = "my_model/";
+
+let video;
+let flippedVideo;
+let label = "";
+
+function preload() {
+  classifier = ml5.imageClassifier(imageModelURL + "model.json");
+}
+
+function setup() {
+
+  createCanvas(320,260);
+
+  video = createCapture(VIDEO);
+  video.size(320,240);
+  video.hide();
+
+  flippedVideo = ml5.flipImage(video);
+
+  classifyVideo();
+}
+
+function draw() {
+
+  background(0);
+
+  image(flippedVideo,0,0);
+
+  fill(255);
+  textSize(16);
+  textAlign(CENTER);
+
+  text(label,width/2,height-4);
+
+}
+
+function classifyVideo(){
+
+  flippedVideo = ml5.flipImage(video);
+
+  classifier.classify(flippedVideo, gotResult);
+
+  flippedVideo.remove();
+
+}
+
+function gotResult(error,results){
+
+  if(error){
+    console.error(error);
+    return;
+  }
+
+  label = results[0].label;
+
+  classifyVideo();
+
+}
+
+</script>
+
+</body>
+</html>
